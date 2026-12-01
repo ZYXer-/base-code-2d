@@ -121,6 +121,14 @@ A **test tier** is one of three sets of checks, each run at its moment: **edit**
 
 ---
 
+## Backlog Item
+
+An entry in `BACKLOG.md` with a `<TOPIC>-<N>` id (uppercase topic word, counted within the topic, never reused): a bug, a cleanup, a feature or any other piece of open work. Work spanning several sessions points at its plan doc.
+
+**Not:** "ticket", "task". The template's verbatim skills (`create-plan-doc`, `run-plan`) call it a "feature"; that is the same thing.
+
+---
+
 ## Plan Doc
 
 A design document for a piece of work that spans several sessions, written by `/create-plan-doc` to `docs/plans/plan-<YYYY-MM-DD>-<topic>.md`. Opens with a Created/Updated/Status header and the fixed sections Goal, Requirements, Decisions, Things that came up, and Work packages. Worked to the end by `/run-plan`.

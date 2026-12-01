@@ -29,7 +29,7 @@ If a session starts without `/onboard`, run it before doing anything else. If a 
 ## Working rules
 
 - **Public repo.** This repo is published on GitHub: no personal details about the author or their machine (email addresses, local file-system paths, private context) in any file; the author's name stays only in `LICENSE.md` and `package.json`. Claude's memory holds only personal notes about the user (preferences, personal context, anything that must not be public); nothing about this project, which lives here (`docs/decisions.md` §1, "The repo is public").
-- **Ids.** A feature is `<TOPIC>-<N>` (uppercase topic word, counted within the topic, never reused), listed in `BACKLOG.md`. A plan is its file, `docs/plans/plan-YYYY-MM-DD-<topic>.md`, with work packages `WP1`, `WP2`, … local to it, each naming the feature it serves. Every id in a message to the user carries a few words saying what it is, at least once per message. Never a bare id.
+- **Ids.** A backlog item is `<TOPIC>-<N>` (uppercase topic word, counted within the topic, never reused), listed in `BACKLOG.md`. A plan is its file, `docs/plans/plan-YYYY-MM-DD-<topic>.md`, with work packages `WP1`, `WP2`, … local to it, each naming the backlog item it serves. Every id in a message to the user carries a few words saying what it is, at least once per message. Never a bare id.
 - **Docs are in English**, written for developers using or maintaining the engine and the coding agents that work on it. Short and complete: drop words, never information.
 - **Commit discipline:** Claude commits when the user asks, usually after `/sync-docs` so the commit carries the docs, with a message built from the CHANGELOG entry; never pushes without being asked.
 - **Language servers:** the `typescript-lsp` plugin, installed at user scope, for this repo's language (JavaScript). If the LSP tool is missing or a go-to-definition fails, tell the user rather than working around it.
@@ -144,6 +144,9 @@ git log --oneline -10   # recent history
 
 Rules that have already caused a real mistake, each with its pointer. `/sync-docs` adds to it.
 
+- **Moving a module** means rewriting the relative imports inside it too, not only those pointing at it; run `npm run lint` after any move (`docs/decisions.md` §4, "`js/utils/` is grouped into six topic subfolders").
+- **An "unused" import of a `js/libs/` bundle may be load-bearing**; never delete one to satisfy ESLint (`docs/decisions.md` §3, "Library globals come from side-effect imports").
+
 ## Template
 
-Brought up to the Claude Code Project Template at commit `a0950c4`, 2026-12-01. `/update-from-template` reads this line and asks for the template's path each time it runs; the path is never written into this repo.
+Brought up to the Claude Code Project Template at commit `2bad883`, 2026-12-01. `/update-from-template` reads this line and asks for the template's path each time it runs; the path is never written into this repo.
