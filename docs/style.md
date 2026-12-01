@@ -1,6 +1,6 @@
 # Coding Style
 
-This document describes the coding style used in this project. It is enforced by ESLint (`eslint.config.mjs`). Run `npm run lint` to check. Bug-prevention rules are **errors**; style rules are **warnings**.
+Style only: how code and docs are written and how files are arranged, where it differs from the defaults of the languages and tools in use. Testing goes to `docs/testing.md`, setup to `README.md`, rules about process to `docs/decisions.md`. Enforced by ESLint (`eslint.config.mjs`) where a rule exists, by review otherwise; the lint commands are in `README.md`, "Developing the Base Code Itself". Bug-prevention rules are **errors**; style rules are **warnings**.
 
 The style is close to AirBnB JavaScript with three deliberate differences noted below.
 
@@ -179,7 +179,7 @@ this.active = options.active ?? true;
 this.emitter = { x: 0.0, y: 0.0, z: 0.0, ...options.emitter };
 ```
 
-Do not use `||` for defaults (it drops falsy values) and do not use `Object.hasOwn(options, "x")` for defaults (it is only for genuine key-existence checks on maps, e.g. a colour lookup table).
+Do not use `||` for defaults (it drops falsy values) and do not use `Object.hasOwn(options, "x")` for defaults (it is only for genuine key-existence checks on maps, e.g. a color lookup table).
 
 ---
 
@@ -195,9 +195,8 @@ draw(_direction, _x, _y) {
 
 ---
 
-## Running the linter
+## Docs
 
-```bash
-npm run lint          # check all files
-npm run lint -- --fix # auto-fix what ESLint can (style warnings only; errors need manual fixing)
-```
+- Short and complete: drop words, never information.
+- A comment or a doc says what the thing does now and why; history goes to `docs/decision-history.md`.
+- Every id named in prose carries a few words saying what it is.

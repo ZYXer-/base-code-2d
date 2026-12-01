@@ -1,6 +1,6 @@
 # 2D Game Engine Base Code
 
-A personal browser-based 2D game engine built in vanilla JavaScript and Canvas, developed by Henry Raymond over roughly a decade. Used as a starting point for game jams, game prototypes, and technical experiments.
+A browser-based 2D game engine built in vanilla JavaScript and Canvas, developed over roughly a decade. Used as a starting point for game jams, game prototypes, and technical experiments.
 
 ## What This Is
 
@@ -53,7 +53,7 @@ js/
     geometry/         # Vec2, Vec3, collision + math helpers
     data/             # Numbers, arrays/objects, strings, dates
     animation/        # Timer, easing, particles, shake, parallax
-    rendering/        # Draw primitives, colour, offscreen canvas, scaling
+    rendering/        # Draw primitives, color, offscreen canvas, scaling
     gui/              # Text, pixel text, buttons
     gameplay/         # Controls, pathfinding, terrain generation
   demos/              # Example scenes demonstrating engine features
@@ -63,9 +63,69 @@ img/                  # Image assets
 audio/                # Sound assets
 tools/                # check-imports.mjs (import-path guard)
 test/                 # Engine boot smoke test — delete for a new project
-docs/                 # Design decisions, terminology, style, plan docs
-.claude/              # Claude Code skills (onboard, sync-docs, plan workflow) and the plan-worker agent
+docs/                 # Decisions and their history, terminology, style, testing strategy
+  plans/              # Plan docs for work spanning several sessions, plan-YYYY-MM-DD-<topic>.md
+.claude/              # Claude Code skills, the plan-worker agent, and an (unwired) Stop-hook script
+CLAUDE.md             # Working rules and key paths for AI-assisted sessions (AGENTS.md points here)
+BACKLOG.md            # Open work items
+CHANGELOG.md          # What changed, newest first
+tmp/                  # Git-ignored scratch space
 ```
+
+## Utilities (`js/utils/`)
+
+Grouped into six topic subfolders. Import paths are relative; `npm run check-imports` verifies they all resolve.
+
+**`geometry/`**
+| File | Role |
+|---|---|
+| `Vec2.js`, `Vec3.js` | 2D/3D vector math |
+| `GeometryUtils.js` | Math constants, collision detection |
+
+**`data/`**
+| File | Role |
+|---|---|
+| `NumberUtils.js` | Random, clamp, min/max, scale, number formatting |
+| `DataUtils.js` | Arrays, objects, matrix creation, unique IDs, shallow/deep copy |
+| `StringUtils.js` | String helpers (`isString`, `isEmptyString`, `isNonemptyString`, `titleCase`, `clip`) |
+| `DateUtils.js` | Timestamp, date formatting (`getNiceDateString`, `getShortDateString`), `isOlderThan` |
+
+**`animation/`**
+| File | Role |
+|---|---|
+| `Timer.js` | Time-based value animator; looping, ping-pong, pause/resume, per-frame callbacks |
+| `Easing.js` | Sin/quad/cubic easing + `accelerateToPos()` |
+| `Acceleratable.js` | Physics-based movement (acceleration, max velocity, 8-way input) |
+| `ParticleSystem.js` + `Particle.js` | Continuous/burst particle emitters with callbacks |
+| `Shaking.js` | Screen shake with decaying amplitude |
+| `ParallaxUtils.js` | Tile layout calculator for parallax scrolling backgrounds |
+| `Humanoid.js` | Character animation framework |
+
+**`rendering/`**
+| File | Role |
+|---|---|
+| `DrawUtils.js` | Shape primitives (circles, polygons, stars, rounded rects, Bezier) |
+| `CanvasUtils.js` | Offscreen canvas creation and 2D context helper |
+| `Color.js` | RGB + HSL color class |
+| `DrawQueue.js` | Batched list of drawables with a `needsUpdate` dirty flag |
+| `ImageProcessing.js` | Sample pixel data from images into 2D arrays |
+| `IntegerScaling.js` | Pixel-perfect integer scaling for pixelated aesthetics |
+
+**`gui/`**
+| File | Role |
+|---|---|
+| `Text.js` | Web font text rendering with border, alignment, animation |
+| `PixelText.js` | Sprite-based pixel font rendering |
+| `PixelFontManager.js` | Registry of loaded pixel fonts |
+| `Button.js` | Interactive buttons with hover/press states and tooltips |
+
+**`gameplay/`**
+| File | Role |
+|---|---|
+| `ControlUtils.js` | Arrow/WASD input → normalized `Vec2` direction |
+| `PathFinding.js` | A* pathfinding |
+| `PriorityQueue.js` | Priority queue (used by pathfinding) |
+| `TerrainGeneration.js` | Perlin noise and terrain heightmap generation |
 
 ## Making a Game
 
@@ -81,9 +141,12 @@ The demo scenes in `js/demos/` show how to use particles, buttons, text, sounds,
 *(Skip this section if you are building a game — it is about maintaining the engine.)*
 
 ```bash
-npm run lint     # verifies every import path resolves, then runs ESLint
-npm test         # Playwright smoke test: does the engine still boot and render?
+npm run lint          # verifies every import path resolves, then runs ESLint
+npm run lint -- --fix # auto-fix what ESLint can (style warnings only; errors need manual fixing)
+npm test              # Playwright smoke test: does the engine still boot and render?
 ```
+
+The code style is in `docs/style.md`.
 
 The `test/` suite exists to catch refactors that break the engine. It is **not**
 useful for a game built on this repo — when you copy the base code for a new
@@ -94,8 +157,24 @@ rm -rf test/
 npm uninstall --save-dev @playwright/test
 ```
 
-See `test/README.md` for the full removal steps. Keep `npm run lint` — it has no
+See `test/README.md` for the full removal steps, including the docs to update. Keep `npm run lint` — it has no
 dependencies and stays useful in a real project.
+
+### How to work in this repo: use the skills
+
+The base code is worked on with an AI coding assistant (Claude Code) and ships its session skills under `.claude/skills/`. They are not optional: they are how the repo stays consistent across sessions and machines.
+
+| When | Skill | What it does |
+|---|---|---|
+| Start of every session | `/onboard` | Reads the docs in the right order and reports open work. |
+| End of every session | `/sync-docs` | Brings every doc back in line with what actually changed. |
+| Before a plan is written | `/requirements-elicitation` | Guided brain dump of a feature until the requirements and gaps are clear. |
+| When work spans more than one session | `/create-plan-doc` | Writes a design doc with session-sized work packages. |
+| To implement an approved plan without the user in the loop | `/run-plan` | One `plan-worker` subagent per work package; keeps the plan doc current. |
+| When a test tier keeps overrunning its time budget | `/review-test-strategy` | Reviews the testing strategy in `CLAUDE.md` and `docs/testing.md`; the assistant suggests it, you start it. Local only, not in the public repo. |
+| When the template's skills improved | `/update-from-template` | Brings the template's changes in and merges them; asks for the template's path each run. Local only, not in the public repo. |
+
+**If you are an AI assistant reading this:** run `/onboard` before doing anything else, even if the user did not ask for it, and `/sync-docs` before the session ends. A session that skips them leaves the next session uninformed.
 
 ## Key Settings (`js/Settings.js`)
 

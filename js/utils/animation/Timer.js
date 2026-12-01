@@ -24,7 +24,7 @@ class Timer {
         this.onLoop = options.onLoop ?? null;                   // fires after each non-terminal loop
         this.onBounce = options.onBounce ?? null;               // fires when ping-pong reverses
         this.onUpdate = options.onUpdate ?? null;               // fires every frame with current value
-        this.onProgress = options.onProgress ?? null;           // fires every frame with normalised progress [0–1]
+        this.onProgress = options.onProgress ?? null;           // fires every frame with normalized progress [0–1]
 
         this.direction = 1;
         this.value = this.start;

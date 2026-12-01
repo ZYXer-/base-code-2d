@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # /run-plan — Work a plan to the end, one subagent per package
 
-The input is free-form: a plan doc, one or more work-package ids, or a feature name. Resolve it to a plan doc in `docs/`. If there is no concrete implementation plan for it, stop and point to `/requirements-elicitation` followed by `/create-plan-doc`; this skill does not plan.
+The input is free-form: a plan doc, one or more work packages (`WP3`), or a feature id (`<TOPIC>-<N>`). Resolve it to a plan doc in `docs/plans/`. If there is no concrete implementation plan for it, stop and point to `/requirements-elicitation` followed by `/create-plan-doc`; this skill does not plan.
 
 ## Before the first package
 
@@ -16,13 +16,13 @@ The input is free-form: a plan doc, one or more work-package ids, or a feature n
 
 ## Each package
 
-Spawn one `plan-worker` subagent in the foreground and wait for it. The agent definition pins the model and effort; if the user asked for a different model when starting the run, pass it on the spawn call, which overrides the definition. A different effort can only be set in `.claude/agents/plan-worker.md` itself, so say so and ask before editing it. Brief the subagent by reference, not by restating the plan:
+Spawn one `plan-worker` subagent in the foreground and wait for it. The agent definition pins the model and effort; if the user asked for a different model or effort when starting the run, pass it on the spawn call, which overrides the definition for that run. Brief the subagent by reference, not by restating the plan:
 
 - The plan doc's path and the one package it implements, and nothing beyond that package.
-- The repo's full gate (tests, linters, whatever the repo's docs require before calling work done) must be green before it reports. Then it runs `.claude/skills/sync-docs/SKILL.md`, which also brings the plan doc up to date.
+- The repo's gate for finished work must be green before it reports: the component tier of each component changed where `CLAUDE.md` has tiers, otherwise what the repo's docs require; not the full tier unless asked. Then it runs `.claude/skills/sync-docs/SKILL.md`, which also brings the plan doc up to date.
 - If a decision comes up that the plan does not settle: one that leaves the plan's shape intact, it makes itself and records under "Things that came up" with the choice and why. One that would change the shape (a different approach, a rewrite, a stored-data or format change, anything the repo's decisions reserve for the user) is not its to make: it stops, leaves the package unfinished, and reports the question.
 - Commits: whatever the repo's own rules say; this skill adds nothing.
-- Its report, kept short: package id and done or what stopped it; files changed; the gate's result, with the last lines if red; every decision or shortcut taken and why; anything done beyond the package; anything it could not do; any question for the user.
+- Its report, kept short: package and done or what stopped it; files changed; the gate's result, with the last lines if red; every decision made or shortcut taken and why; anything done beyond the package; anything it could not do; any question for the user.
 
 After the report:
 
@@ -33,5 +33,7 @@ After the report:
 Anything a report established that the plan does not yet say goes into the plan before the next subagent is briefed. You read reports and the plan, never the files a subagent read; keeping your own context small is the point of the loop.
 
 ## At the end
+
+Before reporting, run the end-of-plan tests: what `CLAUDE.md` names for the end of a plan, otherwise the full tier, otherwise the whole gate, if the repo has one. Its result is the gate's state in the report; a failure goes to a fresh `plan-worker` to fix, one round, then to the user.
 
 Go through "Things that came up" with the user, item by item. What they want done becomes new work packages in the plan doc; the rest stays recorded there. Then report: packages done, the gate's state, and what is left to them.

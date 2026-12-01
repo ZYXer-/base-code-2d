@@ -1,7 +1,7 @@
 ---
 name: requirements-elicitation
 description: Before a plan is written - a guided brain dump of a feature. Asks the user questions in small batches until their ideas, wishes, requirements and limits are understood and the gaps are found, then suggests /create-plan-doc.
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # /requirements-elicitation — Understand a feature before planning it

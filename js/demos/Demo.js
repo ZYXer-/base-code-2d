@@ -151,7 +151,7 @@ class Demo {
  */
     show() {
 
-        // Register mouse click event so that when you click, you trigger a birst of the second particle system,
+        // Register mouse click event so that when you click, you trigger a burst of the second particle system,
         // trigger the screen shake, play the cannon sound and set the new position of the interpolating line.
         Mouse.left.registerUpCallback("demoFire", () => {
             if (!Game.paused) {

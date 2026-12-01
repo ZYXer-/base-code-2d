@@ -1,6 +1,39 @@
 # CLAUDE.md — 2D Game Engine Base Code
 
-This is a browser-based 2D game engine built in vanilla JavaScript and Canvas, developed by Henry Raymond over ~10 years. It is used as a personal starting point for game jams, game prototypes, and technical prototypes. There is no build step — it runs directly via a small Express dev server.
+This is a browser-based 2D game engine built in vanilla JavaScript and Canvas, developed over ~10 years. It is used as a starting point for game jams, game prototypes, and technical prototypes. There is no build step — it runs directly via a small Express dev server.
+
+## Session entry points
+
+- `/onboard` — start of every session. Reads the docs in the right order and reports open work.
+- `/sync-docs` — end of every session, and whenever the docs have fallen behind. Brings every doc back in line with what changed.
+- `/requirements-elicitation` — before a plan is written: a guided brain dump until the requirements and gaps are clear.
+- `/create-plan-doc` — when a piece of work spans more than one session; usually after `/requirements-elicitation`.
+- `/run-plan` — implement an approved plan to the end, one `plan-worker` subagent per work package.
+- `/update-from-template` — pull improvements to these skills and base files from the template (see the last section).
+
+If a session starts without `/onboard`, run it before doing anything else. If a session is ending without `/sync-docs`, run it. Do not skip either because the task looks small. The others are started by the user; suggest one when it fits.
+
+## Key paths
+
+- `docs/decisions.md` — binding rules, read in full every session
+- `docs/decision-history.md` — why those rules exist; grep on demand
+- `docs/terminology.md` — canonical terms
+- `docs/style.md` — code style and how ESLint enforces it
+- `docs/testing.md` — the testing strategy beyond the tiers; read before writing or changing tests
+- `docs/plans/` — plan docs, `plan-YYYY-MM-DD-<topic>.md`; create it when missing (git does not keep an empty folder)
+- `js/core/` — engine core; `js/utils/` — utilities by topic; `js/demos/` — demo scenes
+- `test/` — engine boot smoke test (base-code only); `tools/` — `check-imports.mjs`
+- `BACKLOG.md` — open work; `CHANGELOG.md` — what changed, newest first
+- `tmp/` — git-ignored scratch space; create it when missing on a fresh clone
+
+## Working rules
+
+- **Public repo.** This repo is published on GitHub: no personal details about the author or their machine (email addresses, local file-system paths, private context) in any file; the author's name stays only in `LICENSE.md` and `package.json`. Claude's memory holds only personal notes about the user (preferences, personal context, anything that must not be public); nothing about this project, which lives here (`docs/decisions.md` §1, "The repo is public").
+- **Ids.** A feature is `<TOPIC>-<N>` (uppercase topic word, counted within the topic, never reused), listed in `BACKLOG.md`. A plan is its file, `docs/plans/plan-YYYY-MM-DD-<topic>.md`, with work packages `WP1`, `WP2`, … local to it, each naming the feature it serves. Every id in a message to the user carries a few words saying what it is, at least once per message. Never a bare id.
+- **Docs are in English**, written for developers using or maintaining the engine and the coding agents that work on it. Short and complete: drop words, never information.
+- **Commit discipline:** Claude commits when the user asks, usually after `/sync-docs` so the commit carries the docs, with a message built from the CHANGELOG entry; never pushes without being asked.
+- **Language servers:** the `typescript-lsp` plugin, installed at user scope, for this repo's language (JavaScript). If the LSP tool is missing or a go-to-definition fails, tell the user rather than working around it.
+- **This file stays under 2,000 words** (`wc -w CLAUDE.md`); `/sync-docs` warns from 1,600 and trims past 2,000, moving detail into `docs/` and leaving a pointer. It orients and points; rules live in `docs/decisions.md`.
 
 ## How to Run
 
@@ -42,58 +75,7 @@ Then open `http://localhost:8080` in a browser. The entry point is `index.htm`.
 Staged loading with weighted percentages: Images (30%) → Pixel fonts (5%) → Web fonts (10%) → Sounds (15%) → Fake delay (40%).
 
 ### Utilities (`js/utils/`)
-Grouped into six topic subfolders. Import paths are relative; `npm run check-imports` verifies they all resolve.
-
-**`geometry/`**
-| File | Role |
-|---|---|
-| `Vec2.js`, `Vec3.js` | 2D/3D vector math |
-| `GeometryUtils.js` | Math constants, collision detection |
-
-**`data/`**
-| File | Role |
-|---|---|
-| `NumberUtils.js` | Random, clamp, min/max, scale, number formatting |
-| `DataUtils.js` | Arrays, objects, matrix creation, unique IDs, shallow/deep copy |
-| `StringUtils.js` | String helpers (`isString`, `isEmptyString`, `isNonemptyString`, `titleCase`, `clip`) |
-| `DateUtils.js` | Timestamp, date formatting (`getNiceDateString`, `getShortDateString`), `isOlderThan` |
-
-**`animation/`**
-| File | Role |
-|---|---|
-| `Timer.js` | Time-based value animator; looping, ping-pong, pause/resume, per-frame callbacks |
-| `Easing.js` | Sin/quad/cubic easing + `accelerateToPos()` |
-| `Acceleratable.js` | Physics-based movement (acceleration, max velocity, 8-way input) |
-| `ParticleSystem.js` + `Particle.js` | Continuous/burst particle emitters with callbacks |
-| `Shaking.js` | Screen shake with decaying amplitude |
-| `ParallaxUtils.js` | Tile layout calculator for parallax scrolling backgrounds |
-| `Humanoid.js` | Character animation framework |
-
-**`rendering/`**
-| File | Role |
-|---|---|
-| `DrawUtils.js` | Shape primitives (circles, polygons, stars, rounded rects, Bezier) |
-| `CanvasUtils.js` | Offscreen canvas creation and 2D context helper |
-| `Color.js` | RGB + HSL color class |
-| `DrawQueue.js` | Batched list of drawables with a `needsUpdate` dirty flag |
-| `ImageProcessing.js` | Sample pixel data from images into 2D arrays |
-| `IntegerScaling.js` | Pixel-perfect integer scaling for pixelated aesthetics |
-
-**`gui/`**
-| File | Role |
-|---|---|
-| `Text.js` | Web font text rendering with border, alignment, animation |
-| `PixelText.js` | Sprite-based pixel font rendering |
-| `PixelFontManager.js` | Registry of loaded pixel fonts |
-| `Button.js` | Interactive buttons with hover/press states and tooltips |
-
-**`gameplay/`**
-| File | Role |
-|---|---|
-| `ControlUtils.js` | Arrow/WASD input → normalised `Vec2` direction |
-| `PathFinding.js` | A* pathfinding |
-| `PriorityQueue.js` | Priority queue (used by pathfinding) |
-| `TerrainGeneration.js` | Perlin noise and terrain heightmap generation |
+Grouped into six topic subfolders (`geometry/`, `data/`, `animation/`, `rendering/`, `gui/`, `gameplay/`); the module-by-module table is in `README.md`, "Utilities". Import paths are relative; `npm run check-imports` verifies they all resolve.
 
 ### Scenes (`js/` and `js/demos/`)
 - `js/LoadingScene.js` — Loading bar, transitions to `SCENE_AFTER_LOADING` when done
@@ -117,13 +99,29 @@ Grouped into six topic subfolders. Import paths are relative; `npm run check-imp
 - **Assets** must be registered in `js/Resources.js` before use.
 - **Settings** live in `js/Settings.js`. Do not hard-code tunable values elsewhere.
 - **Global keyboard shortcuts** go in `js/GlobalControls.js`.
-- **Language servers:** the `typescript-lsp` plugin should be installed at user scope for this repo's language (JavaScript). If the LSP tool is missing or a go-to-definition fails, tell the user rather than working around it.
 
-## Testing
+## Stack and gate
 
-`test/` holds a Playwright boot smoke test for **the engine itself** — it asserts modules execute, the canvas renders, and the render loop keeps ticking. It is base-code infrastructure and is meant to be deleted when this repo is copied to start a real game; see `test/README.md`.
+Vanilla JavaScript (ES6 modules, no build step) on Canvas; Express dev server; ESLint and a Playwright boot smoke test. Run with `npm install`, `npm start` (details in `README.md`). The gate: a component's work is done when its component tier passes; the full tier runs before a push to GitHub or a copy for a new game, and at the end of a plan.
 
-It complements `check-imports`: that guard proves modules *resolve*, the suite proves they *execute*. Neither replaces the other. Keep assertions structural — no pixel snapshots.
+### Test tiers
+
+| Tier | Moment | Command | Budget |
+|---|---|---|---|
+| edit | after each change (the edits that belong together) | `npm run check-imports` and `npx eslint <changed files>`; the fast tests of the code changed (none exist yet) | 15 s, never raised |
+| component | a component done | `npm run lint`, then `npm test` (the boot smoke test covers every component) | about 90 s |
+| full | before a push or a copy for a new game, at the end of a plan, or when asked | `npm run lint && npm test` | not set yet |
+
+### Test rules
+
+- Pick the tests from the change: changed code, its mirrored tests; changed shared code, the tests of its users, found by searching imports and `Covers:` lines; only docs, comments or config the tests do not read, no tests.
+- Fast before slow, narrow before wide: one test file, then its folder, then the feature's slow file. Stop widening when the change is covered.
+- Stop at the first failure while iterating, and keep output quiet: test output costs context as well as time.
+- On a failure: read the output, fix, run the failed test alone, then its file. Never rerun an unchanged failure, and never rerun a passing run unchanged.
+- Ask before long runs, giving the estimated time: repeated or exploratory runs, the full tier outside its moments, any other run likely over 3 minutes. With nobody to ask, do not start them; record what would have run. A run over 2 minutes needs a shell timeout above 120 s.
+- Note how long each tier run takes; an overrun goes under "Run times" in `docs/testing.md` (date, tier, seconds), so a repeat shows across sessions. One slow run on a busy machine is not an overrun; a tier that keeps overrunning its budget is: suggest `/review-test-strategy` and wait.
+- Say which tests ran and why when reporting a change.
+- Read `docs/testing.md` before writing or changing tests.
 
 ## Known Issues / Status
 
@@ -141,3 +139,11 @@ git log --oneline -10   # recent history
 ```
 
 `npm run lint` runs `tools/check-imports.mjs` **before** ESLint: there is no build step, so nothing rewrites import paths when a module moves, and ESLint does not resolve specifiers. Any relative import under `js/` that does not resolve — or that omits its file extension — fails the run.
+
+## Traps
+
+Rules that have already caused a real mistake, each with its pointer. `/sync-docs` adds to it.
+
+## Template
+
+Brought up to the Claude Code Project Template at commit `a0950c4`, 2026-12-01. `/update-from-template` reads this line and asks for the template's path each time it runs; the path is never written into this repo.

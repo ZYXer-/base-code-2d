@@ -1,6 +1,6 @@
 # Terminology
 
-Canonical terms used consistently in code, comments, and documentation. When in doubt, use the term as defined here.
+Canonical terms, used consistently in code, docs and conversation. Each entry: the term, what it means in this project, and, where another name is in use or tempting, what it is **not called**, so one thing has one name. When in doubt, use the term as defined here.
 
 ---
 
@@ -25,7 +25,7 @@ The five methods the engine calls on the active scene:
 
 ## Delta
 
-The time elapsed since the last frame, in **seconds**. Imported as `delta` from `js/core/Clock.js`. Always multiply movement/velocity by `delta` to achieve frame-rate-independent behaviour.
+The time elapsed since the last frame, in **seconds**. Imported as `delta` from `js/core/Clock.js`. Always multiply movement/velocity by `delta` to achieve frame-rate-independent behavior.
 
 ---
 
@@ -113,9 +113,17 @@ A `DrawQueue` (`js/utils/rendering/DrawQueue.js`) holds a list of drawable eleme
 
 ---
 
+## Test Tier, Budget, Fast and Slow Test
+
+A **test tier** is one of three sets of checks, each run at its moment: **edit** (after each change), **component** (a component done) and **full** (before a push or a copy for a new game, at the end of a plan, or when asked). The gate is the component tier for a component's work, the full tier before a push, the end-of-plan tests (by default the full tier) at the end of a plan. A tier's **budget** is the run time it must stay under; a tier that keeps overrunning it is the trigger for `/review-test-strategy`. A **slow test** needs a running server, a browser or a subprocess, or waits on real time; every other test is **fast**. The tiers are in `CLAUDE.md`, the rest of the strategy in `docs/testing.md`.
+
+**Not:** "levels", "stages", "suites" (for a tier).
+
+---
+
 ## Plan Doc
 
-A design document for a piece of work that spans several sessions, written by `/create-plan-doc` to `docs/plan-<YYYY-MM-DD>-<topic>.md`. Opens with a Created/Updated/Status header and the fixed sections Goal, Requirements, Decisions, Things that came up, and Work packages. Worked to the end by `/run-plan`.
+A design document for a piece of work that spans several sessions, written by `/create-plan-doc` to `docs/plans/plan-<YYYY-MM-DD>-<topic>.md`. Opens with a Created/Updated/Status header and the fixed sections Goal, Requirements, Decisions, Things that came up, and Work packages. Worked to the end by `/run-plan`.
 
 **Not:** "spec", "roadmap", "TODO list".
 
@@ -123,6 +131,6 @@ A design document for a piece of work that spans several sessions, written by `/
 
 ## Work Package
 
-A session-sized unit of work with a stable `<TOPIC>-<NUMBER>` id: either an item in `BACKLOG.md` or one heading in a plan doc's "Work packages" section. Specified so that a fresh session can implement it from the backlog or plan alone, and marked done only once verified.
+A session-sized unit of work: one heading `WP1`, `WP2`, … in a plan doc's "Work packages" section, numbered locally to that plan. Each names the backlog item (`<TOPIC>-<NUMBER>`) it implements part of. Specified so that a fresh session can implement it from the plan alone, and marked done only once verified.
 
 **Not:** "task", "ticket", "step".

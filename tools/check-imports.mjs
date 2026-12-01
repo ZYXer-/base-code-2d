@@ -8,8 +8,9 @@
  * when a module moves. ESLint does not resolve specifiers either, and the dev
  * server's SPA fallback answers 200 with index.htm for any missing file — so a
  * stale path surfaces in the browser as an opaque MIME-type error rather than
- * a 404. The js/utils/ reorganisation of 2026-06-12 left 42 such paths behind
- * and the engine failed to boot for two months (ENG-17).
+ * a 404. The js/utils/ reorganization of 2026-06-12 left 42 such paths behind
+ * and the engine failed to boot for two months (docs/decision-history.md,
+ * "The js/utils/ reorganization left the engine unbootable").
  *
  * Exits non-zero if anything fails to resolve.
  */

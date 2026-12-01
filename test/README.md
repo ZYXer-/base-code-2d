@@ -10,9 +10,9 @@ execute, the canvas renders, the render loop keeps ticking.
 ## Why it exists
 
 `npm run check-imports` proves every module *resolves*. It cannot prove they
-*execute*. The 2026-06-12 `js/utils/` reorganisation left 42 stale import paths
+*execute*. The 2026-06-12 `js/utils/` reorganization left 42 stale import paths
 behind and the engine could not boot for two months — ESLint passed, the dev
-server returned HTTP 200 for every broken path, and nothing caught it (ENG-17).
+server returned HTTP 200 for every broken path, and nothing caught it (`docs/decision-history.md`, "The `js/utils/` reorganization left the engine unbootable").
 
 This suite is the check that would have caught it, in about one second.
 
@@ -63,6 +63,18 @@ npm uninstall --save-dev @playwright/test
 
 Then remove the `test` and `test:headed` entries from `package.json` scripts,
 and the Playwright block from `.gitignore`.
+
+Finally, update the docs that refer to this suite, so Claude in the game's
+copy is not told to run a test that no longer exists:
+
+- `CLAUDE.md` "Stack and gate": drop `npm test` from the component and full
+  tiers (both become `npm run lint` until the game has tests of its own), and
+  drop the smoke test from the stack line.
+- `docs/testing.md`: remove the smoke-test parts (its bullet under "What is
+  tested", its notes under "A layout that makes selection obvious" and
+  "Flakiness rules"). The rest is the starting strategy for the game's own tests.
+- `docs/decisions.md` §4: delete the entry "Tests are for the base code, not for
+  games built on it".
 
 Keep `tools/check-imports.mjs` and the `lint` script — those are cheap, have no
 dependencies, and stay useful in a real project.

@@ -1,0 +1,8 @@
+# Git stores LF; each platform checks out its own line endings.
+* text=auto
+# Shell scripts run under sh/bash and must stay LF everywhere (hooks included).
+*.sh text eol=lf
+*.command text eol=lf
+# Windows batch files must stay CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf

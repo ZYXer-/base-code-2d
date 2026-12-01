@@ -1,0 +1,41 @@
+# Scratch space: exports, drafts, unintegrated material. Never committed.
+tmp/
+
+# Template skills kept private: local only, never published (docs/decisions.md §2)
+.claude/skills/review-test-strategy/
+.claude/skills/update-from-template/
+
+# Secrets and per-machine config
+.env
+.env.*
+.claude/settings.local.json
+
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.idea/
+.vscode/
+.settings/
+.project
+*.swp
+*.swo
+*~
+
+# JavaScript
+node_modules/
+
+# Legacy local files, never part of the engine
+/js/a_star.js
+/js/utils/a_star.js
+/closure-compiler-v20180402.jar
+
+# Playwright (base-code test suite only — see test/README.md)
+/test-results/
+/test/test-results/
+/test/playwright-report/
+/playwright-report/
+/blob-report/
+/.playwright/

@@ -5,8 +5,8 @@ import { test, expect } from "@playwright/test";
  *
  * This covers the gap that `npm run check-imports` cannot: that guard proves
  * every module *resolves*, this proves they *execute*. The 2026-06-12 utils
- * reorganisation left the engine unable to boot for two months without any
- * check noticing (ENG-17) — this is the check that would have noticed.
+ * reorganization left the engine unable to boot for two months without any
+ * check noticing (docs/decision-history.md, "The js/utils/ reorganization left the engine unbootable") — this is the check that would have noticed.
  *
  * Deliberately NOT a visual regression suite: particles, Math.random, and
  * delta-time animation make pixel snapshots flaky. It asserts the engine boots,
