@@ -4,6 +4,15 @@ One entry per session, newest first. One bullet per change, saying what and why;
 
 ---
 
+## 2026-12-17 — Cleared seven npm audit advisories
+
+- Ran `npm audit fix` (no `--force`; lockfile only, `package.json` unchanged) after a Dependabot alert for `cross-spawn` (GHSA-w3gc-668g-rf8f); `npm audit` had listed 7 vulnerabilities in dev-only dependencies and now reports 0
+- Via ESLint: `cross-spawn` 7.0.6 → 7.1.2 (three Windows command/argument injection advisories), `minimatch` 10.2.5 → 11.0.13, `@eslint/config-array` 0.23.5 → 0.23.7, `eslint` itself 10.4.1 → 10.17.0
+- Via Express (dev server): `proxy-addr` 2.0.7 → 2.0.8 (IP spoofing), `body-parser` 2.3.0 → 2.4.0 (DoS), `qs` 6.16.0 → 6.17.2 (DoS)
+- Component tier passed afterwards: `npm run lint` clean (0 problems under the newer ESLint), `npm test` 5/5, 13 s
+
+---
+
 ## 2026-12-01 — Brought up to the project template
 
 - Adopted the Claude Code project template at commit `2b80f91` (`/update-from-template`, first run; the repo had no template line before); `CLAUDE.md` now ends with the template line
